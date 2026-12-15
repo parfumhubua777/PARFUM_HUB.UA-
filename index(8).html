@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parfum Hub UA — Магазин парфумерії</title>
+<meta name="description" content="Parfum Hub UA — каталог чоловічої, жіночої та унісекс парфумерії.">
+<style>
+:root{--bg:#0b0b0c;--panel:#151515;--gold:#d8b56a;--muted:#aaa;--line:#34302a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f1e8;font:15px Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b0b0cf2;border-bottom:1px solid var(--line);padding:15px max(4%,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:Georgia,serif;color:var(--gold);font-size:23px;letter-spacing:2px;font-weight:bold}.brand small{display:block;color:#eee;font:10px Arial;letter-spacing:4px;margin-top:4px}
+button,.btn{border:1px solid var(--gold);background:var(--gold);color:#17130b;padding:11px 15px;border-radius:7px;font-weight:bold;cursor:pointer}
+button.secondary{background:transparent;color:var(--gold)}button:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1180px;margin:auto;padding:22px 4% 60px}
+.hero{padding:42px 25px;border:1px solid #59492d;border-radius:14px;background:linear-gradient(120deg,#17130d,#111 55%,#292015);text-align:center;margin:15px 0 25px}
+.hero h1{font:clamp(28px,5vw,46px) Georgia,serif;color:var(--gold);margin:0 0 10px}.hero p{color:#d0c8b9;margin:0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.toolbar input,.toolbar select,input,textarea,select{background:#1b1b1b;color:#fff;border:1px solid #49433a;border-radius:7px;padding:11px;min-width:0}
+.toolbar input{flex:1;min-width:180px}.toolbar select{min-width:150px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid #2c2923;border-radius:11px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#222}.card .info{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{margin:0;font-size:16px}.category{color:var(--muted);font-size:12px}.price{color:var(--gold);font-size:18px;font-weight:bold}.card button{margin-top:auto}
+.empty{padding:35px;text-align:center;color:var(--muted);border:1px dashed #514833;border-radius:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+footer{border-top:1px solid var(--line);padding:25px 4%;text-align:center;color:var(--muted)}
+.modal{position:fixed;inset:0;background:#000b;z-index:10;display:none;align-items:center;justify-content:center;padding:15px}.modal.open{display:flex}
+.dialog{width:min(620px,100%);max-height:90vh;overflow:auto;background:#151515;border:1px solid var(--gold);border-radius:12px;padding:20px}
+.dialog h2{color:var(--gold);margin-top:0}.field{display:grid;gap:6px;margin:10px 0}.field input,.field textarea,.field select{width:100%}
+.cartline{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.admin{display:none}.admin.active{display:block}.hidden{display:none!important}.hint{font-size:12px;color:#b8ad99;line-height:1.5}
+@media(max-width:520px){header{padding:12px 4%}.brand{font-size:19px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card h3{font-size:14px}.card .info{padding:9px}.hero{padding:30px 15px}}
+
+.service-strip{margin:18px 0 24px;padding:15px 18px;border:1px solid #59492d;border-radius:10px;background:linear-gradient(110deg,#17130d,#171717);text-align:center;color:#e8dfce;line-height:1.6}
+.service-strip strong{color:var(--gold)}
+.service-strip a{color:var(--gold);text-decoration:none;font-weight:bold}
+.social-links{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.social-links a{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border:1px solid var(--gold);border-radius:8px;color:var(--gold);text-decoration:none;font-weight:600}
+.social-links a:hover{background:#242018}
+.header-telegram{color:var(--gold);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap}
+.language-switch{display:flex;gap:4px;border:1px solid #59492d;border-radius:8px;padding:3px}.language-switch .lang-btn{padding:7px 9px;font-size:12px;background:transparent;color:var(--gold);border:0}.language-switch .lang-btn.active{background:var(--gold);color:#17130b}
+@media(max-width:520px){.header-telegram{font-size:12px}}
+
+
+/* Product detail stays inside the shop */
+.product-card{cursor:pointer;transition:transform .18s,border-color .18s}
+.product-card:active{transform:scale(.985)}
+.detail-modal{position:fixed;inset:0;z-index:20;background:#090909f5;display:none;overflow-y:auto;padding:16px}
+.detail-modal.open{display:block}
+.detail-shell{max-width:980px;margin:0 auto;background:#151515;border:1px solid #59492d;border-radius:14px;min-height:calc(100vh - 32px);overflow:hidden}
+.detail-top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#151515ed;z-index:2}
+.detail-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:22px}
+.detail-image{width:100%;aspect-ratio:1/1;object-fit:contain;background:#101010;border-radius:10px}
+.detail-info{display:flex;flex-direction:column;gap:13px}
+.detail-info h2{color:var(--gold);margin:0;font:clamp(23px,4vw,32px) Georgia,serif}
+.detail-description{color:#d5d0c6;line-height:1.65;white-space:pre-wrap}
+.detail-nav{display:flex;justify-content:space-between;gap:12px;padding:0 22px 22px}
+.detail-nav button{flex:1}
+.detail-stock{font-size:13px;color:#c9b88e}
+@media(max-width:650px){.detail-modal{padding:0}.detail-shell{border-radius:0;min-height:100vh;border:0}.detail-content{grid-template-columns:1fr;gap:16px;padding:14px}.detail-image{max-height:42vh}.detail-nav{padding:0 14px 18px}.detail-top{padding:12px 14px}}
+
+
+/* Subtle New Year decoration — preserves the original shop layout */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;opacity:.22;background:radial-gradient(circle at 8% 12%,#e8d39a 0 1px,transparent 2px),radial-gradient(circle at 92% 18%,#e8d39a 0 1px,transparent 2px),radial-gradient(circle at 14% 82%,#e8d39a 0 1px,transparent 2px),radial-gradient(circle at 86% 76%,#e8d39a 0 1px,transparent 2px);background-size:190px 190px}
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% -30%,#3b2b16 0%,transparent 65%),linear-gradient(120deg,#17130d,#111 55%,#292015)}
+.hero::before,.hero::after{position:absolute;top:50%;transform:translateY(-50%);font-size:clamp(24px,5vw,42px);opacity:.72;filter:drop-shadow(0 0 8px #d8b56a);pointer-events:none}
+.hero::before{content:"🎄";left:14px}.hero::after{content:"🎄";right:14px}
+.newyear-garland{height:3px;margin:-15px auto 15px;max-width:560px;border-radius:50%;background:repeating-linear-gradient(90deg,#d8b56a 0 3px,transparent 3px 22px);box-shadow:0 0 9px #d8b56a;opacity:.75}
+.snow-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:30}
+.snowflake{position:absolute;top:-24px;color:#fff;opacity:.72;text-shadow:0 0 7px #c7d9e8;animation:snow-fall linear infinite;user-select:none}
+@keyframes snow-fall{to{transform:translate3d(var(--drift),110vh,0) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.snowflake{animation:none;display:none}}
+@media(max-width:520px){.hero::before{left:6px}.hero::after{right:6px}.hero h1,.hero p{position:relative;z-index:1}.hero{padding-left:34px;padding-right:34px}}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+<header><div class="brand">PARFUM HUB UA<small>ТВІЙ СВІТ АРОМАТІВ</small></div>
+<div class="row"><div class="language-switch" aria-label="Мова сайту"><button type="button" class="lang-btn" data-lang="ru">РУС</button><button type="button" class="lang-btn" data-lang="uk">🇺🇦 УКР</button></div><a class="header-telegram" href="https://t.me/parfum_hub_ua" target="_blank" rel="noopener">✈ Telegram</a><button class="secondary" id="adminOpen">Адмін-панель</button><button id="cartOpen">🛒 Кошик <span id="cartCount">0</span></button></div></header>
+<main>
+<section id="shop">
+<div class="hero"><div class="newyear-garland" aria-hidden="true"></div><h1>Аромати, які говорять за тебе</h1><p>Обирай свій аромат у Parfum Hub UA</p></div>
+<div class="service-strip"><strong>🚚 Доставка по всій Україні</strong><br>Нова пошта та Укрпошта · <strong>Оплата при отриманні — накладений платіж</strong><br><a href="https://t.me/parfum_hub_ua" target="_blank" rel="noopener">✈ Наш Telegram-канал @parfum_hub_ua</a></div>
+<div class="toolbar"><input id="search" placeholder="Пошук парфуму..."><select id="category"><option value="">Усі категорії</option><option>Чоловічі</option><option>Жіночі</option><option>Унісекс</option></select><select id="sort"><option value="default">Сортування</option><option value="low">Спочатку дешевші</option><option value="high">Спочатку дорожчі</option><option value="name">За назвою</option></select></div>
+<div id="products" class="grid"><div class="empty">Підключаємо каталог…</div></div>
+</section>
+<section id="admin" class="admin">
+<div class="row between"><h2 style="color:var(--gold)">Адмін-панель</h2><button class="secondary" id="logout">Вийти</button></div>
+<div id="loginBox"><p>Увійди, щоб керувати магазином.</p><div class="field"><label>Email</label><input id="loginEmail" type="email" autocomplete="username"></div><div class="field"><label>Пароль</label><input id="loginPassword" type="password" autocomplete="current-password"></div><button id="loginBtn">Увійти</button><p class="hint">Обліковий запис адміністратора потрібно створити у Supabase. Інструкція є в README.</p></div>
+<div id="adminPanel" class="hidden">
+<h3>Додати / редагувати товар</h3><input type="hidden" id="editId">
+<div class="field"><label>Назва парфуму</label><input id="pName" placeholder="Наприклад, Stronger With You Intensely"></div>
+<div class="field"><label>Категорія</label><select id="pCategory"><option>Чоловічі</option><option>Жіночі</option><option>Унісекс</option></select></div>
+<div class="field"><label>Ціна (грн)</label><input id="pPrice" type="number" min="0" step="1"></div>
+<div class="field"><label>Посилання на фото</label><input id="pImage" placeholder="https://..."></div>
+<div class="field"><label>Опис (необов’язково)</label><textarea id="pDescription" rows="2"></textarea></div>
+<div class="row"><button id="saveProduct">Зберегти товар</button><button class="secondary" id="clearForm">Очистити</button></div>
+<hr style="border-color:var(--line);margin:25px 0"><h3>Товари</h3><div id="adminProducts"></div>
+<hr style="border-color:var(--line);margin:25px 0"><h3>Замовлення покупців</h3><div id="orders"></div>
+</div></section>
+</main>
+<footer>
+© Parfum Hub UA · Замовлення через кошик
+<div class="social-links">
+  <a href="https://t.me/parfum_hub_ua" target="_blank" rel="noopener">✈ Telegram-канал @parfum_hub_ua</a>
+  <a href="https://t.me/parfumhub00" target="_blank" rel="noopener">✉ Написати @parfumhub00</a>
+</div>
+</footer>
+
+
+<div class="detail-modal" id="productDetail" aria-hidden="true">
+  <div class="detail-shell">
+    <div class="detail-top">
+      <button class="secondary" id="detailBack">← Назад до каталогу</button>
+      <span class="hint" id="detailPosition"></span>
+      <button class="secondary" id="detailClose" aria-label="Закрити">✕</button>
+    </div>
+    <div class="detail-content" id="detailContent"></div>
+    <div class="detail-nav">
+      <button class="secondary" id="detailPrev">← Попередній</button>
+      <button class="secondary" id="detailNext">Наступний →</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="cartModal"><div class="dialog"><div class="row between"><h2>Ваш кошик</h2><button class="secondary" data-close="cartModal">Закрити</button></div><div id="cartItems"></div><h3 id="cartTotal"></h3><h3>Оформлення замовлення</h3><div class="field"><label>Ваше ім’я</label><input id="buyerName"></div><div class="field"><label>Телефон</label><input id="buyerPhone" type="tel"></div><div class="field"><label>Служба доставки</label><select id="buyerCarrier"><option value="Нова пошта">Нова пошта</option><option value="Укрпошта">Укрпошта</option></select></div><div class="field"><label>Місто та номер відділення / поштомату</label><input id="buyerDelivery" placeholder="Місто, № відділення або поштомату"></div><div class="field"><label>Спосіб оплати</label><select id="buyerPayment"><option value="Накладений платіж — оплата при отриманні">Накладений платіж — оплата при отриманні</option></select></div><div class="field"><label>Коментар (необов’язково)</label><textarea id="buyerComment" rows="2"></textarea></div><button id="checkout">Підтвердити замовлення</button><p class="hint">Після оформлення замовлення магазин збереже його в системі.</p></div></div>
+<div class="modal" id="messageModal"><div class="dialog"><h2 id="messageTitle">Повідомлення</h2><p id="messageText"></p><button data-close="messageModal">Добре</button></div></div>
+<script>
+const SUPABASE_URL = "https://jmfoopmkcamiwsvwnykn.supabase.co"
+const SUPABASE_ANON_KEY = "sb_publishable_BL_s83sDsFYYDgtN8v_5pQ_1g8V0p14"
+const sbReady = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("ВСТАВТЕ") && !SUPABASE_ANON_KEY.includes("ВСТАВТЕ");
+let db = null;
+try {
+  if (sbReady && window.supabase && typeof window.supabase.createClient === "function") {
+    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  } else {
+    console.warn("Supabase SDK не завантажився. Каталог і адмін-функції будуть недоступні, але інтерфейс кошика залишиться активним.");
+  }
+} catch (error) {
+  console.error("Не вдалося ініціалізувати Supabase:", error);
+}
+let products=[], cart=[];
+const $=id=>document.getElementById(id);
+// Bilingual interface: product names and descriptions entered by the shop owner stay unchanged.
+const translations={
+"Адмін-панель":"Панель администратора","Кошик":"Корзина","Аромати, які говорять за тебе":"Ароматы, которые говорят за тебя","Обирай свій аромат у Parfum Hub UA":"Выбирай свой аромат в Parfum Hub UA",
+"🚚 Доставка по всій Україні":"🚚 Доставка по всей Украине","Нова пошта та Укрпошта · ":"Новая почта и Укрпочта · ","Оплата при отриманні — накладений платіж":"Оплата при получении — наложенный платёж","✈ Наш Telegram-канал @parfum_hub_ua":"✈ Наш Telegram-канал @parfum_hub_ua","✈ Telegram":"✈ Telegram","Пошук парфуму...":"Поиск парфюма...","Усі категорії":"Все категории","Чоловічі":"Мужские","Жіночі":"Женские","Унісекс":"Унисекс","Сортування":"Сортировка","Спочатку дешевші":"Сначала дешевле","Спочатку дорожчі":"Сначала дороже","За назвою":"По названию","Детальніше":"Подробнее","До кошика":"В корзину","За вашим запитом товарів не знайдено.":"По вашему запросу товары не найдены.","Каталог буде доступний після підключення бази даних. Дивись README.":"Каталог станет доступен после подключения базы данных. См. README.","Не вдалося завантажити каталог. Перевір налаштування.":"Не удалось загрузить каталог. Проверьте настройки.",
+"← Назад до каталогу":"← Назад в каталог","✕":"✕","Попередній":"Предыдущий","Наступний →":"Следующий →","Наявність та актуальну кількість підтвердимо під час замовлення.":"Наличие и актуальное количество подтвердим при оформлении заказа.","Опис аромату":"Описание аромата","🛒 Додати до кошика":"🛒 Добавить в корзину","Ваш кошик":"Ваша корзина","Закрити":"Закрыть","Разом: ":"Итого: ","Оформлення замовлення":"Оформление заказа","Ваше ім’я":"Ваше имя","Телефон":"Телефон","Служба доставки":"Служба доставки","Нова пошта":"Новая почта","Укрпошта":"Укрпочта","Місто та номер відділення / поштомату":"Город и номер отделения / почтомата","Місто, № відділення або поштомату":"Город, № отделения или почтомата","Спосіб оплати":"Способ оплаты","Накладений платіж — оплата при отриманні":"Наложенный платёж — оплата при получении","Коментар (необов’язково)":"Комментарий (необязательно)","Підтвердити замовлення":"Подтвердить заказ","Після оформлення замовлення магазин збереже його в системі.":"После оформления заказа магазин сохранит его в системе.","Повідомлення":"Сообщение","Добре":"Хорошо","© Parfum Hub UA · Замовлення через кошик":"© Parfum Hub UA · Заказы через корзину","✈ Telegram-канал @parfum_hub_ua":"✈ Telegram-канал @parfum_hub_ua","✉ Написати @parfumhub00":"✉ Написать @parfumhub00",
+"Додано до кошика":"Добавлено в корзину"," додано до вашого кошика.":" добавлено в вашу корзину.","Кошик поки порожній.":"Корзина пока пуста.","Ще не підключено":"Ещё не подключено","Спочатку потрібно підключити базу даних за інструкцією.":"Сначала нужно подключить базу данных по инструкции.","Кошик порожній":"Корзина пуста","Додайте товари перед оформленням.":"Добавьте товары перед оформлением.","Заповніть дані":"Заполните данные","Вкажіть ім’я, телефон і дані доставки.":"Укажите имя, телефон и данные доставки.","Помилка":"Ошибка","Не вдалося зберегти замовлення. Спробуйте ще раз.":"Не удалось сохранить заказ. Попробуйте ещё раз.","Дякуємо за замовлення!":"Спасибо за заказ!","Ваше замовлення прийнято. Ми зв’яжемося з вами для підтвердження.":"Ваш заказ принят. Мы свяжемся с вами для подтверждения.",
+"Вийти":"Выйти","Додати / редагувати товар":"Добавить / редактировать товар","Назва парфуму":"Название парфюма","Наприклад, Stronger With You Intensely":"Например, Stronger With You Intensely","Ціна (грн)":"Цена (грн)","Посилання на фото":"Ссылка на фото","Опис (необов’язково)":"Описание (необязательно)","Зберегти товар":"Сохранить товар","Очистити":"Очистить","Товари":"Товары","Замовлення покупців":"Заказы покупателей","Увійди, щоб керувати магазином.":"Войдите, чтобы управлять магазином.","Email":"Email","Пароль":"Пароль","Увійти":"Войти","Активний":"Активен","Прихований":"Скрыт","Змінити":"Изменить","Видалити":"Удалить","Товарів поки немає.":"Товаров пока нет.","Видалити товар?":"Удалить товар?","Не вдалося видалити товар.":"Не удалось удалить товар.","Статус":"Статус","Нове":"Новый","Підтверджено":"Подтверждён","Відправлено":"Отправлен","Завершено":"Завершён","Скасовано":"Отменён","Оновити статус":"Обновить статус","Замовлень поки немає.":"Заказов пока нет.","Не вдалося завантажити замовлення.":"Не удалось загрузить заказы.","Готово":"Готово","Статус замовлення оновлено.":"Статус заказа обновлён.","Перевірте дані":"Проверьте данные","Вкажіть назву та коректну ціну.":"Укажите название и корректную цену.","Не вдалося зберегти товар.":"Не удалось сохранить товар.","Збережено":"Сохранено","Інформацію про товар оновлено.":"Информация о товаре обновлена.","Не вдалося увійти":"Не удалось войти","Перевір email і пароль.":"Проверьте email и пароль.","Немає доступу":"Нет доступа","Цей обліковий запис не доданий до списку адміністраторів.":"Эта учётная запись не добавлена в список администраторов.","Потрібне налаштування":"Требуется настройка","Спочатку підключи Supabase за інструкцією в README.":"Сначала подключите Supabase по инструкции в README."
+};
+const reverseTranslations=Object.fromEntries(Object.entries(translations).map(([uk,ru])=>[ru,uk]));
+let currentLanguage=localStorage.getItem('parfumhub-language')||'uk';
+function translateText(value,lang){const dict=lang==='ru'?translations:reverseTranslations;const trimmed=value.trim();if(dict[trimmed])return value.replace(trimmed,dict[trimmed]);const key=Object.keys(dict).sort((a,b)=>b.length-a.length).find(k=>trimmed.startsWith(k));if(key)return value.replace(trimmed,trimmed.replace(key,dict[key]));return value;}
+function applyLanguage(){document.documentElement.lang=currentLanguage;document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.dataset.lang===currentLanguage));
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.parentElement?.closest('script,style,textarea,input,[data-no-translate]'))continue;node.nodeValue=translateText(node.nodeValue,currentLanguage);}
+ document.querySelectorAll('[placeholder]').forEach(el=>{const v=el.getAttribute('placeholder');el.setAttribute('placeholder',translateText(v,currentLanguage));});
+ document.querySelectorAll('option').forEach(el=>{el.textContent=translateText(el.textContent,currentLanguage);});
+}
+document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click',()=>{currentLanguage=b.dataset.lang;localStorage.setItem('parfumhub-language',currentLanguage);applyLanguage();}));
+// No MutationObserver here: translating text mutations recursively caused a loop.\n
+
+function msg(title,text){$("messageTitle").textContent=title;$("messageText").textContent=text;$("messageModal").classList.add("open")}
+function money(n){return Number(n).toLocaleString("uk-UA")+" грн"}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function loadProducts(){
+ if(!db){$("products").innerHTML='<div class="empty">Каталог буде доступний після підключення бази даних. Дивись README.</div>';return}
+ const {data,error}=await db.from("products").select("*").eq("active",true).order("created_at",{ascending:false});
+ if(error){$("products").innerHTML='<div class="empty">Не вдалося завантажити каталог. Перевір налаштування.</div>';return}
+ products=data||[];renderProducts();
+}
+function renderProducts(){
+ let list=[...products],q=$("search").value.toLowerCase(),cat=$("category").value,sort=$("sort").value;
+ list=list.filter(p=>(p.name||"").toLowerCase().includes(q)&&(!cat||p.category===cat));
+ if(sort==="low")list.sort((a,b)=>a.price-b.price);if(sort==="high")list.sort((a,b)=>b.price-a.price);if(sort==="name")list.sort((a,b)=>a.name.localeCompare(b.name,"uk"));
+ window.visibleProducts=list;
+ $("products").innerHTML=list.length?list.map(p=>`<article class="card product-card" onclick="openProduct('${p.id}')"><img src="${safe(p.image_url||"")}" alt="${safe(p.name)}" onerror="this.style.visibility='hidden'"><div class="info"><span class="category">${safe(p.category)}</span><h3>${safe(p.name)}</h3><div class="price">${money(p.price)}</div><button type="button" onclick="event.stopPropagation();openProduct('${p.id}')">Детальніше</button><button type="button" class="secondary" onclick="event.stopPropagation();addToCart('${p.id}')">До кошика</button></div></article>`).join(""):'<div class="empty">За вашим запитом товарів не знайдено.</div>';
+}
+
+let currentDetailIndex = -1;
+window.openProduct = function(id){
+ const list=window.visibleProducts||products;
+ currentDetailIndex=list.findIndex(p=>String(p.id)===String(id));
+ if(currentDetailIndex<0)return;
+ renderProductDetail();
+ $("productDetail").classList.add("open");
+ $("productDetail").setAttribute("aria-hidden","false");
+ document.body.style.overflow="hidden";
+};
+function closeProductDetail(){
+ $("productDetail").classList.remove("open");
+ $("productDetail").setAttribute("aria-hidden","true");
+ document.body.style.overflow="";
+}
+function renderProductDetail(){
+ const list=window.visibleProducts||products;
+ const p=list[currentDetailIndex];
+ if(!p)return;
+ const desc=(p.description||"Опис цього аромату скоро буде додано.").trim();
+ $("detailPosition").textContent=(currentDetailIndex+1)+" / "+list.length;
+ $("detailContent").innerHTML=`
+  <div><img class="detail-image" src="${safe(p.image_url||"")}" alt="${safe(p.name)}" onerror="this.style.visibility='hidden'"></div>
+  <div class="detail-info">
+   <span class="category">${safe(p.category||"Парфумерія")}</span>
+   <h2>${safe(p.name)}</h2>
+   <div class="price">${money(p.price)}</div>
+   <div class="detail-stock">Наявність та актуальну кількість підтвердимо під час замовлення.</div>
+   <h3 style="margin:8px 0 0;color:var(--gold)">Опис аромату</h3>
+   <div class="detail-description">${safe(desc)}</div>
+   <button onclick="addToCart('${p.id}')">🛒 Додати до кошика</button>
+  </div>`;
+ $("detailPrev").disabled=currentDetailIndex<=0;
+ $("detailNext").disabled=currentDetailIndex>=list.length-1;
+}
+function moveProductDetail(direction){
+ const list=window.visibleProducts||products;
+ const next=currentDetailIndex+direction;
+ if(next<0||next>=list.length)return;
+ currentDetailIndex=next;renderProductDetail();
+ $("productDetail").scrollTop=0;
+}
+$("detailBack").onclick=closeProductDetail;
+$("detailClose").onclick=closeProductDetail;
+$("detailPrev").onclick=()=>moveProductDetail(-1);
+$("detailNext").onclick=()=>moveProductDetail(1);
+document.addEventListener("keydown",e=>{
+ if(!$("productDetail").classList.contains("open"))return;
+ if(e.key==="Escape")closeProductDetail();
+ if(e.key==="ArrowLeft")moveProductDetail(-1);
+ if(e.key==="ArrowRight")moveProductDetail(1);
+});
+let detailTouchStartX=0,detailTouchStartY=0;
+$("productDetail").addEventListener("touchstart",e=>{
+ detailTouchStartX=e.changedTouches[0].screenX;
+ detailTouchStartY=e.changedTouches[0].screenY;
+},{passive:true});
+$("productDetail").addEventListener("touchend",e=>{
+ const dx=e.changedTouches[0].screenX-detailTouchStartX;
+ const dy=e.changedTouches[0].screenY-detailTouchStartY;
+ if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.25)moveProductDetail(dx<0?1:-1);
+},{passive:true});
+
+function addToCart(id){let p=products.find(x=>x.id===id);if(!p)return;let item=cart.find(x=>x.id===id);if(item)item.qty++;else cart.push({id:p.id,name:p.name,price:p.price,qty:1});renderCart();msg("Додано до кошика",p.name+" додано до вашого кошика.")}
+function renderCart(){$("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);$("cartItems").innerHTML=cart.length?cart.map(x=>`<div class="cartline"><div><b>${safe(x.name)}</b><br><span class="hint">${money(x.price)} × ${x.qty}</span></div><div class="row"><button class="secondary" onclick="changeQty('${x.id}',-1)">−</button><button class="secondary" onclick="changeQty('${x.id}',1)">+</button><button class="secondary" onclick="removeCart('${x.id}')">✕</button></div></div>`).join(""):'<div class="empty">Кошик поки порожній.</div>';let total=cart.reduce((s,x)=>s+x.price*x.qty,0);$("cartTotal").textContent="Разом: "+money(total)}
+function changeQty(id,d){let x=cart.find(x=>x.id===id);if(!x)return;x.qty+=d;if(x.qty<1)cart=cart.filter(y=>y.id!==id);renderCart()}
+function removeCart(id){cart=cart.filter(x=>x.id!==id);renderCart()}
+async function checkout(){if(!db){msg("Ще не підключено","Спочатку потрібно підключити базу даних за інструкцією.");return}if(!cart.length){msg("Кошик порожній","Додайте товари перед оформленням.");return}
+ let name=$("buyerName").value.trim(),phone=$("buyerPhone").value.trim(),delivery=$("buyerDelivery").value.trim(),carrier=$("buyerCarrier").value,payment=$("buyerPayment").value;
+ if(!name||!phone||!delivery){msg("Заповніть дані","Вкажіть ім’я, телефон і дані доставки.");return}
+ let payload={customer_name:name,phone,delivery:carrier+" · "+delivery,comment:"Оплата: "+payment+( $("buyerComment").value.trim()?"\nКоментар: "+$("buyerComment").value.trim():""),items:cart.map(x=>({product_id:x.id,name:x.name,price:x.price,quantity:x.qty})),total:cart.reduce((s,x)=>s+x.price*x.qty,0),status:"Нове"};
+ let {error}=await db.from("orders").insert(payload);if(error){msg("Помилка", "Не вдалося зберегти замовлення. Спробуйте ще раз.");return}
+ // Notify the shop owner through the Supabase Edge Function after the order is safely saved.
+ let telegramError=null;
+ try {
+  const {error}=await db.functions.invoke("telegram-order-notify",{body:payload});
+  telegramError=error||null;
+ } catch(err) { telegramError=err; }
+ cart=[];renderCart();$("cartModal").classList.remove("open");$("buyerName").value=$("buyerPhone").value=$("buyerDelivery").value=$("buyerComment").value="";$("buyerCarrier").value="Нова пошта";$("buyerPayment").value="Накладений платіж — оплата при отриманні";
+ if(telegramError){console.error("Telegram notification failed:",telegramError);msg("Замовлення збережено","Замовлення є в базі, але повідомлення в Telegram не відправилося. Адміністратору потрібно перевірити Telegram-функцію та її налаштування.");return}
+ msg("Дякуємо за замовлення!","Ваше замовлення прийнято та повідомлення надіслано адміністратору в Telegram. Ми зв’яжемося з вами для підтвердження.");
+}
+function clearForm(){$("editId").value="";$("pName").value="";$("pPrice").value="";$("pImage").value="";$("pDescription").value=""}
+async function adminLoad(){
+ const {data:sessionData}=await db.auth.getSession();let user=sessionData.session?.user;
+ if(!user){$("loginBox").classList.remove("hidden");$("adminPanel").classList.add("hidden");return}
+ const {data:admin}=await db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle();
+ if(!admin){$("loginBox").classList.remove("hidden");$("adminPanel").classList.add("hidden");msg("Немає доступу","Цей обліковий запис не доданий до списку адміністраторів.");return}
+ $("loginBox").classList.add("hidden");$("adminPanel").classList.remove("hidden");await loadAdminProducts();await loadOrders();
+}
+async function loadAdminProducts(){let {data}=await db.from("products").select("*").order("created_at",{ascending:false});let list=data||[];$("adminProducts").innerHTML=list.length?list.map(p=>`<div class="cartline"><div><b>${safe(p.name)}</b><br><span class="hint">${money(p.price)} · ${safe(p.category)} · ${p.active?"Активний":"Прихований"}</span></div><div class="row"><button class="secondary" onclick="editProduct('${p.id}')">Змінити</button><button class="secondary" onclick="deleteProduct('${p.id}')">Видалити</button></div></div>`).join(""):'<p class="hint">Товарів поки немає.</p>'}
+window.editProduct=id=>{let p=products.find(x=>x.id===id);if(!p)return;$("editId").value=p.id;$("pName").value=p.name;$("pCategory").value=p.category;$("pPrice").value=p.price;$("pImage").value=p.image_url||"";$("pDescription").value=p.description||"";window.scrollTo({top:0,behavior:"smooth"})};
+window.deleteProduct=async id=>{if(!confirm("Видалити товар?"))return;let {error}=await db.from("products").delete().eq("id",id);if(error)msg("Помилка","Не вдалося видалити товар.");else{await loadProducts();await loadAdminProducts()}};
+async function loadOrders(){let {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false});$("orders").innerHTML=error?'<p class="hint">Не вдалося завантажити замовлення.</p>':(data||[]).map(o=>`<div class="card" style="padding:12px;margin:10px 0"><b>${safe(o.customer_name)} · ${money(o.total)}</b><span class="hint">${safe(o.phone)} · ${safe(o.delivery)}</span><span class="hint">${safe(o.comment||"")}</span><span class="hint">${safe(o.status)} · ${new Date(o.created_at).toLocaleString("uk-UA")}</span><div>${(o.items||[]).map(i=>safe(i.name)+" × "+i.quantity).join("<br>")}</div><div class="field"><label>Статус</label><select id="status-${o.id}"><option ${o.status==="Нове"?"selected":""}>Нове</option><option ${o.status==="Підтверджено"?"selected":""}>Підтверджено</option><option ${o.status==="Відправлено"?"selected":""}>Відправлено</option><option ${o.status==="Завершено"?"selected":""}>Завершено</option><option ${o.status==="Скасовано"?"selected":""}>Скасовано</option></select></div><button class="secondary" onclick="updateOrder('${o.id}')">Оновити статус</button></div>`).join("")||'<p class="hint">Замовлень поки немає.</p>'}
+window.updateOrder=async id=>{let status=$("status-"+id).value;let {error}=await db.from("orders").update({status}).eq("id",id);msg(error?"Помилка":"Готово",error?"Не вдалося оновити статус.":"Статус замовлення оновлено.");await loadOrders()};
+$("saveProduct").onclick=async()=>{let name=$("pName").value.trim(),price=Number($("pPrice").value);if(!name||!Number.isFinite(price)||price<0){msg("Перевірте дані","Вкажіть назву та коректну ціну.");return}let payload={name,category:$("pCategory").value,price,image_url:$("pImage").value.trim(),description:$("pDescription").value.trim(),active:true};let id=$("editId").value;let result=id?await db.from("products").update(payload).eq("id",id):await db.from("products").insert(payload);if(result.error){msg("Помилка","Не вдалося зберегти товар.");return}clearForm();await loadProducts();await loadAdminProducts();msg("Збережено","Інформацію про товар оновлено.")};
+$("clearForm").onclick=clearForm;
+$("loginBtn").onclick=async()=>{let {error}=await db.auth.signInWithPassword({email:$("loginEmail").value,password:$("loginPassword").value});if(error)msg("Не вдалося увійти","Перевір email і пароль.");else await adminLoad()};
+$("logout").onclick=async()=>{await db.auth.signOut();await adminLoad()};
+$("adminOpen").onclick=()=>{$("shop").classList.add("hidden");$("admin").classList.add("active");if(db)adminLoad();else msg("Потрібне налаштування","Спочатку підключи Supabase за інструкцією в README.");window.scrollTo(0,0)};
+$("cartOpen").onclick=()=>$("cartModal").classList.add("open");
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{const modal=$(b.dataset.close);if(modal)modal.classList.remove("open")}));
+$("checkout").onclick=checkout;
+["search","category","sort"].forEach(id=>$(id).addEventListener("input",renderProducts));
+// Decorative snowfall; visual only, does not affect shop functionality
+(function addSnow(){
+ const layer=document.getElementById("snowLayer");if(!layer||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const symbols=["❄","❅","✦"];for(let i=0;i<22;i++){const f=document.createElement("span");f.className="snowflake";f.textContent=symbols[i%symbols.length];f.style.left=(Math.random()*100)+"%";f.style.fontSize=(9+Math.random()*10)+"px";f.style.animationDuration=(9+Math.random()*13)+"s";f.style.animationDelay=(-Math.random()*18)+"s";f.style.setProperty("--drift",((Math.random()*100)-50)+"px");layer.appendChild(f);}
+})();
+loadProducts();renderCart();applyLanguage();
+</script>
+</body></html>
